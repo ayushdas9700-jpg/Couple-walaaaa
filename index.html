@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Couple Walaaa 💕</title>
+
+<style>
+body{
+margin:0;
+font-family:Arial, sans-serif;
+background:linear-gradient(135deg,#ff6a88,#ff99ac);
+color:white;
+text-align:center;
+}
+
+h1{margin-top:20px;font-size:35px;}
+
+.container{
+background:white;
+color:black;
+padding:20px;
+margin:20px auto;
+width:90%;
+max-width:500px;
+border-radius:20px;
+box-shadow:0 0 20px rgba(0,0,0,0.3);
+}
+
+input,textarea,select{
+width:90%;
+padding:10px;
+margin:8px 0;
+border-radius:10px;
+border:1px solid #ccc;
+}
+
+button{
+background:#ff4d6d;
+color:white;
+border:none;
+padding:10px 20px;
+border-radius:20px;
+cursor:pointer;
+margin:5px;
+}
+
+button:hover{background:#e60039;}
+
+.memory,.diary{
+background:#ffe6eb;
+padding:10px;
+margin:10px 0;
+border-radius:15px;
+text-align:left;
+}
+
+img,video{
+max-width:100%;
+border-radius:15px;
+margin-top:10px;
+}
+
+#main{display:none;}
+#coupleNames{font-size:22px;margin-top:10px;}
+</style>
+</head>
+
+<body>
+
+<h1>💖 Couple Walaaa 💖</h1>
+<div id="coupleNames"></div>
+
+<div class="container" id="login">
+<h3>Enter Password 🔐</h3>
+<input type="password" id="pass">
+<button onclick="login()">Enter</button>
+</div>
+
+<div id="main">
+
+<div class="container">
+<h3>👩‍❤️‍👨 Enter Couple Names</h3>
+<input type="text" id="yourName" placeholder="Your Name">
+<input type="text" id="partnerName" placeholder="Partner Name">
+<button onclick="saveNames()">Save Names</button>
+</div>
+
+<div class="container">
+<h3>📅 Our Special Date</h3>
+<input type="date" id="startDate">
+<button onclick="saveDate()">Save Date</button>
+<p id="counter"></p>
+</div>
+
+<div class="container">
+<h3>💞 Perseverance Meter</h3>
+<input type="date" id="meterStart">
+<input type="number" id="breakups" min="0" placeholder="How many breakups?">
+<button onclick="calculatePerseverance()">Check Love Strength 💖</button>
+<h3 id="result"></h3>
+</div>
+
+<div class="container">
+<h3>Add Memory 💕</h3>
+<input type="date" id="date">
+<textarea id="message" placeholder="Write your memory..."></textarea>
+<input type="file" id="photo" accept="image/*">
+<input type="file" id="video" accept="video/*">
+<button onclick="addMemory()">Add Memory</button>
+</div>
+
+<div class="container">
+<h3>💌 Love Diary</h3>
+<select id="writer">
+<option value="">Select Writer</option>
+<option value="you">You</option>
+<option value="partner">Partner</option>
+</select>
+<textarea id="diaryText" placeholder="Write diary..."></textarea>
+<button onclick="addDiary()">Save Diary</button>
+<div id="diaryEntries"></div>
+</div>
+
+<div class="container">
+<h3>Our Memories 💞</h3>
+<div id="memories"></div>
+</div>
+
+</div>
+
+<script>
+const password="couple123";
+
+function login(){
+if(document.getElementById("pass").value===password){
+document.getElementById("login").style.display="none";
+document.getElementById("main").style.display="block";
+loadNames();
+loadMemories();
+loadDate();
+loadDiary();
+}else{
+alert("Wrong Password 💔");
+}
+}
+
+function saveNames(){
+localStorage.setItem("yourName",document.getElementById("yourName").value);
+localStorage.setItem("partnerName",document.getElementById("partnerName").value);
+loadNames();
+}
+
+function loadNames(){
+let y=localStorage.getItem("yourName");
+let p=localStorage.getItem("partnerName");
+if(y && p){
+document.getElementById("coupleNames").innerHTML="💞 "+y+" ❤️ "+p+" 💞";
+}
+}
+
+function saveDate(){
+localStorage.setItem("loveDate",document.getElementById("startDate").value);
+loadDate();
+}
+
+function loadDate(){
+let date=localStorage.getItem("loveDate");
+if(date){
+let start=new Date(date);
+let now=new Date();
+let diff=Math.floor((now-start)/(1000*60*60*24));
+document.getElementById("counter").innerHTML="Together for "+diff+" days 💖";
+}
+}
+
+function calculatePerseverance(){
+let startDate=document.getElementById("meterStart").value;
+let breakups=parseInt(document.getElementById("breakups").value)||0;
+if(!startDate){alert("Select start date ❤️");return;}
+let start=new Date(startDate);
+let now=new Date();
+let totalDays=Math.floor((now-start)/(1000*60*60*24));
+let totalYears=(totalDays/365).toFixed(1);
+let loveStrength = totalDays - (breakups*100);
+let message="";
+if(loveStrength>=1000){message="💍 Very Strong Love 💖";}
+else if(loveStrength>=500){message="💞 Stable Relationship ❤️";}
+else if(loveStrength>=100){message="💕 Growing Love 🥰";}
+else{message="❤️ Needs More Understanding";}
+document.getElementById("result").innerHTML=
+"Together: "+totalYears+" years 💖<br>Breakups: "+breakups+"<br>"+message;
+}
+
+function addDiary(){
+let writer=document.getElementById("writer").value;
+let text=document.getElementById("diaryText").value;
+if(writer && text){
+let diary=JSON.parse(localStorage.getItem("diary"))||[];
+let date=new Date().toLocaleDateString();
+diary.push({writer,text,date});
+localStorage.setItem("diary",JSON.stringify(diary));
+loadDiary();
+document.getElementById("diaryText").value="";
+}
+}
+
+function loadDiary(){
+let diary=JSON.parse(localStorage.getItem("diary"))||[];
+let div=document.getElementById("diaryEntries");
+div.innerHTML="";
+let y=localStorage.getItem("yourName");
+let p=localStorage.getItem("partnerName");
+diary.forEach((d,i)=>{
+let name=d.writer==="you"?y:p;
+div.innerHTML+=`
+<div class="diary">
+<b>${name}</b> (${d.date})<br>${d.text}
+<br><button onclick="deleteDiary(${i})">Delete</button>
+</div>`;
+});
+}
+
+function deleteDiary(i){
+let diary=JSON.parse(localStorage.getItem("diary"))||[];
+diary.splice(i,1);
+localStorage.setItem("diary",JSON.stringify(diary));
+loadDiary();
+}
+
+function addMemory(){
+let date=document.getElementById("date").value;
+let message=document.getElementById("message").value;
+let photo=document.getElementById("photo").files[0];
+let video=document.getElementById("video").files[0];
+let reader1=new FileReader();
+let reader2=new FileReader();
+let photoData=null;
+let videoData=null;
+
+if(photo){
+reader1.onload=function(){
+photoData=reader1.result;
+if(video){reader2.readAsDataURL(video);}
+else{saveMemory(date,message,photoData,null);}
+}
+reader1.readAsDataURL(photo);
+}else if(video){
+reader2.readAsDataURL(video);
+}else{
+saveMemory(date,message,null,null);
+}
+
+if(video){
+reader2.onload=function(){
+videoData=reader2.result;
+saveMemory(date,message,photoData,videoData);
+}
+}
+}
+
+function saveMemory(date,message,photo,video){
+let memories=JSON.parse(localStorage.getItem("memories"))||[];
+memories.push({date,message,photo,video});
+localStorage.setItem("memories",JSON.stringify(memories));
+loadMemories();
+}
+
+function loadMemories(){
+let memories=JSON.parse(localStorage.getItem("memories"))||[];
+let div=document.getElementById("memories");
+div.innerHTML="";
+memories.forEach((m,i)=>{
+div.innerHTML+=`
+<div class="memory">
+<h4>${m.date}</h4>
+<p>${m.message}</p>
+${m.photo?`<img src="${m.photo}">`:""}
+${m.video?`<video controls src="${m.video}"></video>`:""}
+<button onclick="deleteMemory(${i})">Delete</button>
+</div>`;
+});
+}
+
+function deleteMemory(i){
+let memories=JSON.parse(localStorage.getItem("memories"))||[];
+memories.splice(i,1);
+localStorage.setItem("memories",JSON.stringify(memories));
+loadMemories();
+}
+</script>
+
+</body>
+</html><!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Couple Walaaa 💕</title>
+
+<style>
+body{
+margin:0;
+font-family:Arial, sans-serif;
+background:linear-gradient(135deg,#ff6a88,#ff99ac);
+color:white;
+text-align:center;
+}
+
+h1{margin-top:20px;font-size:35px;}
+
+.container{
+background:white;
+color:black;
+padding:20px;
+margin:20px auto;
+width:90%;
+max-width:500px;
+border-radius:20px;
+box-shadow:0 0 20px rgba(0,0,0,0.3);
+}
+
+input,textarea,select{
+width:90%;
+padding:10px;
+margin:8px 0;
+border-radius:10px;
+border:1px solid #ccc;
+}
+
+button{
+background:#ff4d6d;
+color:white;
+border:none;
+padding:10px 20px;
+border-radius:20px;
+cursor:pointer;
+margin:5px;
+}
+
+button:hover{background:#e60039;}
+
+.memory,.diary{
+background:#ffe6eb;
+padding:10px;
+margin:10px 0;
+border-radius:15px;
+text-align:left;
+}
+
+img,video{
+max-width:100%;
+border-radius:15px;
+margin-top:10px;
+}
+
+#main{display:none;}
+#coupleNames{font-size:22px;margin-top:10px;}
+</style>
+</head>
+
+<body>
+
+<h1>💖 Couple Walaaa 💖</h1>
+<div id="coupleNames"></div>
+
+<div class="container" id="login">
+<h3>Enter Password 🔐</h3>
+<input type="password" id="pass">
+<button onclick="login()">Enter</button>
+</div>
+
+<div id="main">
+
+<div class="container">
+<h3>👩‍❤️‍👨 Enter Couple Names</h3>
+<input type="text" id="yourName" placeholder="Your Name">
+<input type="text" id="partnerName" placeholder="Partner Name">
+<button onclick="saveNames()">Save Names</button>
+</div>
+
+<div class="container">
+<h3>📅 Our Special Date</h3>
+<input type="date" id="startDate">
+<button onclick="saveDate()">Save Date</button>
+<p id="counter"></p>
+</div>
+
+<div class="container">
+<h3>💞 Perseverance Meter</h3>
+<input type="date" id="meterStart">
+<input type="number" id="breakups" min="0" placeholder="How many breakups?">
+<button onclick="calculatePerseverance()">Check Love Strength 💖</button>
+<h3 id="result"></h3>
+</div>
+
+<div class="container">
+<h3>Add Memory 💕</h3>
+<input type="date" id="date">
+<textarea id="message" placeholder="Write your memory..."></textarea>
+<input type="file" id="photo" accept="image/*">
+<input type="file" id="video" accept="video/*">
+<button onclick="addMemory()">Add Memory</button>
+</div>
+
+<div class="container">
+<h3>💌 Love Diary</h3>
+<select id="writer">
+<option value="">Select Writer</option>
+<option value="you">You</option>
+<option value="partner">Partner</option>
+</select>
+<textarea id="diaryText" placeholder="Write diary..."></textarea>
+<button onclick="addDiary()">Save Diary</button>
+<div id="diaryEntries"></div>
+</div>
+
+<div class="container">
+<h3>Our Memories 💞</h3>
+<div id="memories"></div>
+</div>
+
+</div>
+
+<script>
+const password="couple123";
+
+function login(){
+if(document.getElementById("pass").value===password){
+document.getElementById("login").style.display="none";
+document.getElementById("main").style.display="block";
+loadNames();
+loadMemories();
+loadDate();
+loadDiary();
+}else{
+alert("Wrong Password 💔");
+}
+}
+
+function saveNames(){
+localStorage.setItem("yourName",document.getElementById("yourName").value);
+localStorage.setItem("partnerName",document.getElementById("partnerName").value);
+loadNames();
+}
+
+function loadNames(){
+let y=localStorage.getItem("yourName");
+let p=localStorage.getItem("partnerName");
+if(y && p){
+document.getElementById("coupleNames").innerHTML="💞 "+y+" ❤️ "+p+" 💞";
+}
+}
+
+function saveDate(){
+localStorage.setItem("loveDate",document.getElementById("startDate").value);
+loadDate();
+}
+
+function loadDate(){
+let date=localStorage.getItem("loveDate");
+if(date){
+let start=new Date(date);
+let now=new Date();
+let diff=Math.floor((now-start)/(1000*60*60*24));
+document.getElementById("counter").innerHTML="Together for "+diff+" days 💖";
+}
+}
+
+function calculatePerseverance(){
+let startDate=document.getElementById("meterStart").value;
+let breakups=parseInt(document.getElementById("breakups").value)||0;
+if(!startDate){alert("Select start date ❤️");return;}
+let start=new Date(startDate);
+let now=new Date();
+let totalDays=Math.floor((now-start)/(1000*60*60*24));
+let totalYears=(totalDays/365).toFixed(1);
+let loveStrength = totalDays - (breakups*100);
+let message="";
+if(loveStrength>=1000){message="💍 Very Strong Love 💖";}
+else if(loveStrength>=500){message="💞 Stable Relationship ❤️";}
+else if(loveStrength>=100){message="💕 Growing Love 🥰";}
+else{message="❤️ Needs More Understanding";}
+document.getElementById("result").innerHTML=
+"Together: "+totalYears+" years 💖<br>Breakups: "+breakups+"<br>"+message;
+}
+
+function addDiary(){
+let writer=document.getElementById("writer").value;
+let text=document.getElementById("diaryText").value;
+if(writer && text){
+let diary=JSON.parse(localStorage.getItem("diary"))||[];
+let date=new Date().toLocaleDateString();
+diary.push({writer,text,date});
+localStorage.setItem("diary",JSON.stringify(diary));
+loadDiary();
+document.getElementById("diaryText").value="";
+}
+}
+
+function loadDiary(){
+let diary=JSON.parse(localStorage.getItem("diary"))||[];
+let div=document.getElementById("diaryEntries");
+div.innerHTML="";
+let y=localStorage.getItem("yourName");
+let p=localStorage.getItem("partnerName");
+diary.forEach((d,i)=>{
+let name=d.writer==="you"?y:p;
+div.innerHTML+=`
+<div class="diary">
+<b>${name}</b> (${d.date})<br>${d.text}
+<br><button onclick="deleteDiary(${i})">Delete</button>
+</div>`;
+});
+}
+
+function deleteDiary(i){
+let diary=JSON.parse(localStorage.getItem("diary"))||[];
+diary.splice(i,1);
+localStorage.setItem("diary",JSON.stringify(diary));
+loadDiary();
+}
+
+function addMemory(){
+let date=document.getElementById("date").value;
+let message=document.getElementById("message").value;
+let photo=document.getElementById("photo").files[0];
+let video=document.getElementById("video").files[0];
+let reader1=new FileReader();
+let reader2=new FileReader();
+let photoData=null;
+let videoData=null;
+
+if(photo){
+reader1.onload=function(){
+photoData=reader1.result;
+if(video){reader2.readAsDataURL(video);}
+else{saveMemory(date,message,photoData,null);}
+}
+reader1.readAsDataURL(photo);
+}else if(video){
+reader2.readAsDataURL(video);
+}else{
+saveMemory(date,message,null,null);
+}
+
+if(video){
+reader2.onload=function(){
+videoData=reader2.result;
+saveMemory(date,message,photoData,videoData);
+}
+}
+}
+
+function saveMemory(date,message,photo,video){
+let memories=JSON.parse(localStorage.getItem("memories"))||[];
+memories.push({date,message,photo,video});
+localStorage.setItem("memories",JSON.stringify(memories));
+loadMemories();
+}
+
+function loadMemories(){
+let memories=JSON.parse(localStorage.getItem("memories"))||[];
+let div=document.getElementById("memories");
+div.innerHTML="";
+memories.forEach((m,i)=>{
+div.innerHTML+=`
+<div class="memory">
+<h4>${m.date}</h4>
+<p>${m.message}</p>
+${m.photo?`<img src="${m.photo}">`:""}
+${m.video?`<video controls src="${m.video}"></video>`:""}
+<button onclick="deleteMemory(${i})">Delete</button>
+</div>`;
+});
+}
+
+function deleteMemory(i){
+let memories=JSON.parse(localStorage.getItem("memories"))||[];
+memories.splice(i,1);
+localStorage.setItem("memories",JSON.stringify(memories));
+loadMemories();
+}
+</script>
+
+</body>
+</html>
